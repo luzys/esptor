@@ -1,0 +1,54 @@
+router faravahar 216.218.219.41 443 0 80
+identity-ed25519
+-----BEGIN ED25519 CERT-----
+AQQAB5tfAYmm1WXG5gyapykvPpTR1BOqGLmMgjizjoeMi772McYqAQAgBAB2R/Fz
+nFoMnCTfGusd3+vc9K1nqghRlUeb6jljXQGo8nsvIu6F6CltetIncC8+K49WSZTL
+EF1zKOITbUc1di2gK5wQYCewVkS2cGd8sliNZuQNlcwSiehXItDgqkMxPQ4=
+-----END ED25519 CERT-----
+master-key-ed25519 dkfxc5xaDJwk3xrrHd/r3PStZ6oIUZVHm+o5Y10BqPI
+or-address [2001:470:164:2::2]:443
+platform Tor 0.4.9.16 on Linux
+proto Conflux=1 Cons=1-2 Desc=1-4 DirCache=2 FlowCtrl=1-2 HSDir=2 HSIntro=4-5 HSRend=1-2 Link=3-5 LinkAuth=3 Microdesc=1-3 Padding=2 Relay=2-6
+published 2026-11-12 04:55:27
+fingerprint E3E4 2D35 F801 C9D5 AB23 584E 0025 D56F E2B3 3396
+uptime 648103
+bandwidth 1073741824 1073741824 13099064
+extra-info-digest CB0D660245022743B6AEB5FF43067B135BC215CB xL+lW/bK5QMqFV8EiUq5QirNkGLgJ+a7Z1KYwYz2CiY
+caches-extra-info
+onion-key
+-----BEGIN RSA PUBLIC KEY-----
+MIGJAoGBANIBGv+vdPH10BwHB703x0ddPzT6LvZFZyFrpcG62ujujp7rjHBnMF2h
+/OqjImJsHSqnncPzviNaghmKS5Iagz9dwnGsB/y4JXYUmmVX82TRbOOTBQog+jXT
+ovN4Od+6jutrAOk+A6btU7fWyuld+DC17PuUyNfGZJ6k6ZpYMpVFAgMBAAE=
+-----END RSA PUBLIC KEY-----
+signing-key
+-----BEGIN RSA PUBLIC KEY-----
+MIGJAoGBAMTKK8FhLhZ7UY4BT3qZyjwiTTq7/vNIew3oHwZUuxNdbXTPP1KwJNTt
+tSwFfYnMyFVjEFI97NF86ZvuLpFvjWFH5Z522kH5K4EWk1xRvaq0LwtqvNCp17oN
+zr8wij3hdth6zp7Z8WDhVFHvcg0E4jw73KRgUejxVn7+4y0qoFJtAgMBAAE=
+-----END RSA PUBLIC KEY-----
+onion-key-crosscert
+-----BEGIN CROSSCERT-----
+Y5LmHHSBYkWzP+UTkdM+Ntfu9bU/0ADhzSpVLDcEYgcjUp2sI/O5bHmow68f+GQN
+EoKWRRBwcWnEbtx0TTgDqwO9Mii44MNpj2OxF2JuTW3N2f9EcIWFJmyhIibyz4aG
+iR7bz6i0SQaCKYpeTocclguhotjFEPEGTaGaFn732uw=
+-----END CROSSCERT-----
+ntor-onion-key-crosscert 0
+-----BEGIN ED25519 CERT-----
+AQoAB529AXZH8XOcWgycJN8a6x3f69z0rWeqCFGVR5vqOWNdAajyANvK3ZK/F18W
+rmIQcG3SzL+FaQa6oFx7SRsutdslSpL81fC6RxoR/99/t2kWx6RKrqp7k3apag8c
+UGdjgq4AdQ4=
+-----END ED25519 CERT-----
+hidden-service-dir
+contact Sina Rabbani < sina redteam net >
+ntor-onion-key Ffj8aOe8vqnSnm0OycuWj8LG8cJvcK934449ghz9/AM
+reject *:*
+tunnelled-dir-server
+router-sig-ed25519 aDT2OnGEVKOf/UXSjGndTfCQWt1GmNXeVEGM4yGec0tMaYVIbB50vrQY3MV179yfjW3fUDINr6ciZT4wpsT7CA
+router-signature
+-----BEGIN SIGNATURE-----
+Wq2WiyiP+skRH9igBg14Gs2pqo/uFeUHqhV7rBhiAf0UZBmXa89FdIpR7NqLPRnw
+Czq/wI58bS6AB4KX/mgLH32RufPxZMTxlb84/Rim99PaBr4b/FRYoakLhYqMg+xG
+EQiV+Tr/+MhW2SID27o42fzrsgMKFIzQmwyYmsGu9P0=
+-----END SIGNATURE-----
+

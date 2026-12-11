@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+<title>Gotcha! ~flemvium.art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Urbanist:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#111411;color:#e1e3dd;display:grid;place-items:center;padding:24px;overflow:hidden;-webkit-font-smoothing:antialiased}
+  main{text-align:center}
+  h1{position:relative;margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(3.4rem,9vw,5.8rem);line-height:1;letter-spacing:.01em;color:#e1e3dd;animation:g .75s steps(2,end)}
+  h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none}
+  h1::before{color:#7ab885;animation:g1 .75s steps(2,end)}
+  h1::after{color:#d4ffdc;animation:g2 .75s steps(2,end)}
+  p{margin:16px 0 0;font-family:"Urbanist",system-ui,sans-serif;font-weight:300;font-size:clamp(.9rem,2vw,1.05rem);color:#7ab885;letter-spacing:.26em;opacity:0;animation:f .5s ease .55s forwards}
+  @keyframes g{0%{transform:skewX(14deg) translate(-4px,1px)}25%{transform:skewX(-10deg) translate(4px,-2px)}50%{transform:skewX(6deg) translate(-2px,1px)}75%{transform:skewX(-3deg) translate(2px,0)}100%{transform:none}}
+  @keyframes g1{0%,65%{opacity:.85;transform:translate(-5px,1px);clip-path:inset(8% 0 58% 0)}35%{transform:translate(5px,-2px);clip-path:inset(48% 0 18% 0)}100%{opacity:0;transform:none}}
+  @keyframes g2{0%,65%{opacity:.7;transform:translate(5px,-1px);clip-path:inset(55% 0 10% 0)}40%{transform:translate(-4px,2px);clip-path:inset(15% 0 55% 0)}100%{opacity:0;transform:none}}
+  @keyframes f{to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){h1,h1::before,h1::after,p{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t" data-t="Gotcha!">Gotcha!</h1>
+  <p>~flemvium.art</p>
+</main>
+<script>
+(()=>{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const e=document.getElementById("t"),o="Gotcha!",c="01#@$%&*/\\<>_",s=performance.now(),d=780;const f=n=>{const p=Math.min((n-s)/d,1);let r="";for(let i=0;i<o.length;i++)r+=p>i/o.length+.2?o[i]:c[Math.random()*c.length|0];e.textContent=e.dataset.t=r;p<1?requestAnimationFrame(f):(e.textContent=e.dataset.t=o)};requestAnimationFrame(f)})();
+</script>
+</body>
+</html>

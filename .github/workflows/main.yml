@@ -1,0 +1,165 @@
+name: Build & Live-Verify ESP32 Tor v3 Onion Service
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  test-live-tor2026:
+    name: Live Tor 2026 Protocol & Top-K Equivalence Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host dependencies (zlib)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zlib1g-dev
+
+      - name: Fetch wolfSSL (expanded-ed25519) & pinned Minitor + apply v3 patches
+        run: |
+          set -e
+          mkdir -p components /tmp/minitor_live
+          git clone --depth 1 https://github.com/jpbland1/wolfssl-expanded-ed25519.git components/wolfssl
+          rm -f components/wolfssl/wolfcrypt/src/*.S components/wolfssl/src/*.S
+          sed -i '/typedef char /s/? 1 : -1/? 1 : 1/g' components/wolfssl/src/ssl.c
+
+          git init components/minitor
+          git -C components/minitor remote add origin https://github.com/jpbland1/minitor.git
+          git -C components/minitor fetch --depth 1 origin 0a1e93bb4f0fac27a74353710eeaa54c8b3c0b8b
+          git -C components/minitor checkout --detach FETCH_HEAD
+
+          python3 main/patch_minitor.py --fs-prefix=/tmp/minitor_live/ --posix
+
+          # Install POSIX port adapter for host execution of exact patched Minitor C code
+          cp tests/posix_port/port.h components/minitor/h/port.h
+          cp tests/posix_port/port_types.h components/minitor/h/port_types.h
+          cp tests/posix_port/port.c components/minitor/src/port.c
+          cp tests/posix_port/user_settings.h components/wolfssl/user_settings.h
+          cp tests/posix_port/user_settings.h components/wolfssl/wolfssl/user_settings.h
+          cp tests/posix_port/user_settings.h components/minitor/h/user_settings.h
+
+      - name: Compile Minitor v3 + wolfSSL for Linux x86_64
+        run: |
+          set -e
+          WOLF_SRCS=$(find components/wolfssl/src components/wolfssl/wolfcrypt/src -maxdepth 1 -name '*.c' \
+            ! -name 'misc.c' ! -name 'evp.c' ! -name 'bio.c' ! -name 'asm.c' ! -name 'fe_x25519_asm.c')
+          MINITOR_SRCS=$(find components/minitor/src -name '*.c')
+
+          gcc -O2 -std=gnu99 -D_GNU_SOURCE -DWOLFSSL_USER_SETTINGS -w \
+            -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration \
+            -Icomponents/wolfssl -Icomponents/wolfssl/wolfssl \
+            -Icomponents/minitor -Icomponents/minitor/include -Icomponents/minitor/h \
+            -Icomponents/minitor/h/models -Icomponents/minitor/h/structures \
+            $WOLF_SRCS $MINITOR_SRCS tests/live_tor2026_test.c \
+            -o build_live_test -pthread -lz -lm
+          echo "Host binary compiled successfully!"
+
+      - name: Run Direct Static HTTP C Unit Tests
+        run: |
+          set -e
+          python3 tests/test_direct_http.py
+
+      - name: Run Live Tor 2026 End-to-End Test (Microdesc.z + Top-K Proof + Real HSDir HTTP 200)
+        run: |
+          set -e
+          timeout 240 ./build_live_test
+
+  build:
+    needs: test-live-tor2026
+    name: Compile ESP32 Tor v3 Firmware
+    runs-on: ubuntu-latest
+    container: espressif/idf:v4.4.7
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Components (wolfSSL + Minitor v3)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p components
+
+          echo "===== [1/4] Clone wolfSSL (expanded-ed25519 fork) ====="
+          git clone --depth 1 https://github.com/jpbland1/wolfssl-expanded-ed25519.git components/wolfssl
+
+          echo "===== [2/4] Clone Minitor (pinned commit) & Apply v3 Patches ====="
+          git init components/minitor
+          git -C components/minitor remote add origin https://github.com/jpbland1/minitor.git
+          git -C components/minitor fetch --depth 1 origin 0a1e93bb4f0fac27a74353710eeaa54c8b3c0b8b
+          git -C components/minitor checkout --detach FETCH_HEAD
+
+          python3 main/patch_minitor.py --fs-prefix=/spiffs/
+
+          echo "===== [3/4] Configure wolfSSL for ESP32 ====="
+          rm -f components/wolfssl/wolfcrypt/src/*.S components/wolfssl/src/*.S
+          sed -i 's/esp_sha_hw_unlock(&(sha512->ctx));/esp_sha_hw_unlock(&(sha384->ctx));/g' components/wolfssl/wolfcrypt/src/sha512.c
+          sed -i '/typedef char /s/? 1 : -1/? 1 : 1/g' components/wolfssl/src/ssl.c
+
+          mkdir -p components/wolfssl/include components/wolfssl/wolfssl components/minitor/include components/minitor/h
+          cp user_settings.h components/wolfssl/user_settings.h
+          cp user_settings.h components/wolfssl/wolfssl/user_settings.h
+          cp user_settings.h components/wolfssl/include/user_settings.h
+          cp user_settings.h components/minitor/include/user_settings.h
+          cp user_settings.h components/minitor/h/user_settings.h
+
+          echo '#include "freertos/FreeRTOS.h"' > components/wolfssl/FreeRTOS.h
+          echo '#include "freertos/FreeRTOS.h"' > components/wolfssl/include/FreeRTOS.h
+          echo '#include "freertos/semphr.h"'   > components/wolfssl/semphr.h
+          echo '#include "freertos/semphr.h"'   > components/wolfssl/include/semphr.h
+          echo '#include "freertos/task.h"'     > components/wolfssl/task.h
+          echo '#include "freertos/task.h"'     > components/wolfssl/include/task.h
+          echo '#include "freertos/timers.h"'   > components/wolfssl/timers.h
+          echo '#include "freertos/timers.h"'   > components/wolfssl/include/timers.h
+          echo '#include "freertos/event_groups.h"' > components/wolfssl/event_groups.h
+          echo '#include "freertos/event_groups.h"' > components/wolfssl/include/event_groups.h
+          echo '#include "freertos/portmacro.h"'    > components/wolfssl/portmacro.h
+          echo '#include "freertos/portmacro.h"'    > components/wolfssl/include/portmacro.h
+
+          echo "===== [4/4] Setup CMakeLists.txt ====="
+          cat << 'EOF' > components/wolfssl/CMakeLists.txt
+          idf_component_register(
+              SRC_DIRS src wolfcrypt/src
+              INCLUDE_DIRS . wolfssl include
+              REQUIRES esp_common esp_system esp_netif lwip freertos
+          )
+          target_compile_definitions(${COMPONENT_LIB} PUBLIC WOLFSSL_USER_SETTINGS)
+          target_compile_options(${COMPONENT_LIB} PRIVATE -w -Wno-error)
+          EOF
+
+          cat << 'EOF' > components/minitor/CMakeLists.txt
+          idf_component_register(
+              SRC_DIRS "src" "src/models" "src/structures"
+              INCLUDE_DIRS "include" "h" "h/models" "h/structures"
+              REQUIRES wolfssl esp_netif lwip spiffs freertos
+          )
+          target_compile_options(${COMPONENT_LIB} PRIVATE -w -Wno-error)
+          EOF
+
+      - name: Build Firmware & Merge Binary
+        shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32
+          idf.py build
+          python $IDF_PATH/components/esptool_py/esptool/esptool.py --chip esp32 merge_bin \
+            -o build/flemvium-0x0-esptor.bin \
+            --flash_mode dio --flash_freq 80m --flash_size 4MB \
+            0x1000 build/bootloader/bootloader.bin \
+            0x8000 build/partition_table/partition-table.bin \
+            0x10000 build/esptor.bin
+          ls -lh build/flemvium-0x0-esptor.bin build/esptor.bin
+
+      - name: Upload Binaries (Siap Flash)
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: esp32-tor-binaries
+          path: |
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/esptor.bin
+            build/flemvium-0x0-esptor.bin

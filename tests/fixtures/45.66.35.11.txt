@@ -1,0 +1,54 @@
+router dizum 45.66.35.11 443 0 80
+identity-ed25519
+-----BEGIN ED25519 CERT-----
+AQQAB509AZf4UdUVrKsNa3E1RJxKYiX2OeRr4bzYuyhT4AacLCwZAQAgBACD/ZqP
+J1Yz/HXpB49zpBcxVxWxp+1duYfh1lSjMOGXkYNQx+jfZmW2NHIepV851/cXoTU3
+1RIkWRjc/xaOZSnxrB19zzq5IWyz6oZI65V5d/oC5KAKVVggoqSdjJpnigw=
+-----END ED25519 CERT-----
+master-key-ed25519 g/2ajydWM/x16QePc6QXMVcVsaftXbmH4dZUozDhl5E
+or-address [2a09:61c0::1337]:443
+platform Tor 0.4.9.16 on Linux
+proto Conflux=1 Cons=1-2 Desc=1-4 DirCache=2 FlowCtrl=1-2 HSDir=2 HSIntro=4-5 HSRend=1-2 Link=3-5 LinkAuth=3 Microdesc=1-3 Padding=2 Relay=2-6
+published 2026-11-11 14:41:58
+fingerprint 7EA6 EAD6 FD83 083C 538F 4403 8BBF A077 587D D755
+uptime 583213
+bandwidth 90112 157286400 8404364
+extra-info-digest 14CBC4EDBB13A6528D3561EC3B4AB9349411BB21 mRtAuorP6YjjN7tSauo+r5NylI6SHQEvB/v1MG61tKI
+caches-extra-info
+onion-key
+-----BEGIN RSA PUBLIC KEY-----
+MIGJAoGBAMDXidWLNGCApVGlkcQa2UX3xoGFKdT+NyOwzdAr8mW5sMitbJwTGD6D
+RFZyTrQJm/WM8e2Bwb7Q7ygLBf+U3xcs6HzuEHZvoH9rOsC40pHSKIrHd7/Li02K
+adl9RX+Glrc4ehfAIccWZOii5hYecpRNnskyi+/KtjY4QD/Dz7eZAgMBAAE=
+-----END RSA PUBLIC KEY-----
+signing-key
+-----BEGIN RSA PUBLIC KEY-----
+MIGJAoGBAL7QJ6cmXhMlexV97ehnV5hn5ePOeo0sbDYXhlfw52CheEycoUqSD9Y/
+3qEo0Rm7XTEol0dRW34ca1LMIXGM4B4whXxBKCRRYe1RY6nF70zb2EUuaHWEWc+f
+c6JWYUWZSPpW1uyjyLPUI/ikyyH7zmtR4MfhSeNdt2zSakojYNaPAgMBAAE=
+-----END RSA PUBLIC KEY-----
+onion-key-crosscert
+-----BEGIN CROSSCERT-----
+FSq53Beuwvg34U9cvjB0hh9nqNU8nqxYtI+nvUsNE9UVK7yFuV/vW5kJK3tmyXL/
+VqSSgKu536SdnfDFeOa2dk9oIGT4sRYpWkzcWSoQHfqAiBC3kyujwIEqWGuZrKiN
+TBg8tAMkNkqSDJkXVreR/1aRSiKOFQZNfd6Q+YXq8DA=
+-----END CROSSCERT-----
+ntor-onion-key-crosscert 1
+-----BEGIN ED25519 CERT-----
+AQoAB52vAYP9mo8nVjP8dekHj3OkFzFXFbGn7V25h+HWVKMw4ZeRAOsnAx5vBYHE
+0jdKtrBIEOyfCiZ7SAIrWllKPBnVNK9Uk/SnmKlZOaS1Kymz9UMi0u99jrCT11Hz
+V3nreZklEQI=
+-----END ED25519 CERT-----
+hidden-service-dir
+contact email:usura[]sabotage.org url:https://sabotage.net proof:uri-rsa abuse:abuse[]sabotage.net twitter:adejoode ciissversion:2
+ntor-onion-key HZcqKGcCt78+pEW6XJcEKT2RwrHUnZuzGgeRKovRQXY
+reject *:*
+tunnelled-dir-server
+router-sig-ed25519 9os04LW2q2KsSrp7g2D0F/vl9VthWrt/vkbba4VxutiObait9jdG5t9Dt2Wo8keEvilCeYWl6s9nccdDkvNDAg
+router-signature
+-----BEGIN SIGNATURE-----
+Gyf5GZ87VsU9DycCUgHMtsSgS02Onr9US8vW/N+GaMRBBVaNeEqBsySCunKhr/0H
+lmSDlH+KjxcAgDVsIEekCwICLRwRPAKs8FndWQ8bfp1ZJduQ7HVudC6JPjQw8XYH
+08H+hT/0rYkpj1UFT1qmfhXW/DaO0BOabrNH5mIsE7I=
+-----END SIGNATURE-----
+
