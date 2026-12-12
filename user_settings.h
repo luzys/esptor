@@ -16,13 +16,20 @@ extern "C" {
 /* ====================================================================
    1. Platform & OS (ESP-IDF + FreeRTOS)
    ==================================================================== */
+#if __has_include("sdkconfig.h")
+    #include "sdkconfig.h"
+#endif
+
 #define WOLFSSL_ESPIDF
 #define WOLFSSL_ESP32
-#define WOLFSSL_ESPWROOM32
+#if !defined(CONFIG_IDF_TARGET_ESP32C3)
+    #define WOLFSSL_ESPWROOM32
+#endif
 #define FREERTOS
 
 /* Disable problematic ESP32 hardware crypto accelerators (use pure portable C) */
 #define NO_ESP32_CRYPT
+#define NO_ESP32WROOM32_CRYPT
 #define NO_WOLFSSL_ESP32_CRYPT
 #define NO_WOLFSSL_ESP32WROOM32_CRYPT
 #define NO_WOLFSSL_ESP32_CRYPT_HASH
