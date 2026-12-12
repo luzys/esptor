@@ -18,6 +18,10 @@
 #include "esp_spiffs.h"
 #include "driver/uart.h"
 #include "driver/gpio.h"
+#if CONFIG_IDF_TARGET_ESP32C3
+#include "driver/usb_serial_jtag.h"
+#include "esp_vfs_usb_serial_jtag.h"
+#endif
 
 #if __has_include("esp_netif_sntp.h")
     #include "esp_netif_sntp.h"
@@ -32,7 +36,15 @@
 #include "wolfssl/wolfcrypt/sha512.h"
 #include "wolfssl/wolfcrypt/sha3.h"
 
+#if CONFIG_IDF_TARGET_ESP32C3
+#define STATUS_LED_GPIO         GPIO_NUM_8
+#define LED_ON                  0
+#define LED_OFF                 1
+#else
 #define STATUS_LED_GPIO         GPIO_NUM_2
+#define LED_ON                  1
+#define LED_OFF                 0
+#endif
 #define CUSTOM_HTML_PATH        "/spiffs/index.html"
 #define CUSTOM_HTML_TMP_PATH    "/spiffs/index.tmp"
 #define CUSTOM_HTML_MAX_BYTES   204800  /* 200 KB safe Tor initial stream window */
@@ -122,7 +134,7 @@ static void status_watchdog_task(void *pvParameters) {
         .intr_type = GPIO_INTR_DISABLE
     };
     gpio_config(&io);
-    gpio_set_level(STATUS_LED_GPIO, 0);
+    gpio_set_level(STATUS_LED_GPIO, LED_OFF);
 
     uint32_t last_hits = 0;
     uint32_t uptime_ticks = 0;
@@ -136,9 +148,9 @@ static void status_watchdog_task(void *pvParameters) {
         if (g_tor_init_failed || (g_wifi_setup_done && !g_wifi_connected)) {
             /* 3 rapid error blinks + pause */
             for (int i = 0; i < 3; i++) {
-                gpio_set_level(STATUS_LED_GPIO, 1);
+                gpio_set_level(STATUS_LED_GPIO, LED_ON);
                 vTaskDelay(pdMS_TO_TICKS(80));
-                gpio_set_level(STATUS_LED_GPIO, 0);
+                gpio_set_level(STATUS_LED_GPIO, LED_OFF);
                 vTaskDelay(pdMS_TO_TICKS(80));
             }
             vTaskDelay(pdMS_TO_TICKS(600));
@@ -147,25 +159,25 @@ static void status_watchdog_task(void *pvParameters) {
             uint32_t cur_hits = g_tor_visitor_hits;
             if (cur_hits != last_hits) {
                 last_hits = cur_hits;
-                gpio_set_level(STATUS_LED_GPIO, 0);
+                gpio_set_level(STATUS_LED_GPIO, LED_OFF);
                 vTaskDelay(pdMS_TO_TICKS(90));
-                gpio_set_level(STATUS_LED_GPIO, 1);
+                gpio_set_level(STATUS_LED_GPIO, LED_ON);
                 vTaskDelay(pdMS_TO_TICKS(110));
             } else {
-                gpio_set_level(STATUS_LED_GPIO, 1);
+                gpio_set_level(STATUS_LED_GPIO, LED_ON);
                 vTaskDelay(pdMS_TO_TICKS(200));
             }
         } else if (g_tor_guard_live) {
             /* Medium blink (500ms): building Intro circuits & uploading HSDir */
-            gpio_set_level(STATUS_LED_GPIO, 1);
+            gpio_set_level(STATUS_LED_GPIO, LED_ON);
             vTaskDelay(pdMS_TO_TICKS(500));
-            gpio_set_level(STATUS_LED_GPIO, 0);
+            gpio_set_level(STATUS_LED_GPIO, LED_OFF);
             vTaskDelay(pdMS_TO_TICKS(500));
         } else {
             /* Fast blink (150ms): Wi-Fi / NTP / consensus sync */
-            gpio_set_level(STATUS_LED_GPIO, 1);
+            gpio_set_level(STATUS_LED_GPIO, LED_ON);
             vTaskDelay(pdMS_TO_TICKS(150));
-            gpio_set_level(STATUS_LED_GPIO, 0);
+            gpio_set_level(STATUS_LED_GPIO, LED_OFF);
             vTaskDelay(pdMS_TO_TICKS(150));
         }
 
@@ -230,6 +242,15 @@ static void status_watchdog_task(void *pvParameters) {
    2. UART SERIAL + DECODERS (HEX & BASE64)
    ==================================================================== */
 static void uart_init_input(void) {
+#if CONFIG_IDF_TARGET_ESP32C3
+    usb_serial_jtag_driver_config_t usb_cfg = {
+        .rx_buffer_size = 2048,
+        .tx_buffer_size = 2048,
+    };
+    if (usb_serial_jtag_driver_install(&usb_cfg) == ESP_OK) {
+        esp_vfs_usb_serial_jtag_use_driver();
+    }
+#else
     if (!uart_is_driver_installed(UART_NUM_0)) {
         uart_config_t uart_config = {
             .baud_rate = 115200,
@@ -241,6 +262,15 @@ static void uart_init_input(void) {
         uart_param_config(UART_NUM_0, &uart_config);
         uart_driver_install(UART_NUM_0, 2048, 0, 0, NULL, 0);
     }
+#endif
+}
+
+static int console_read_byte(uint8_t *ch, TickType_t wait_ticks) {
+#if CONFIG_IDF_TARGET_ESP32C3
+    return usb_serial_jtag_read_bytes(ch, 1, wait_ticks);
+#else
+    return uart_read_bytes(UART_NUM_0, ch, 1, wait_ticks);
+#endif
 }
 
 static bool uart_read_line_ex(char *buffer, size_t max_len, TickType_t timeout_ticks, bool echo) {
@@ -253,7 +283,7 @@ static bool uart_read_line_ex(char *buffer, size_t max_len, TickType_t timeout_t
             return false;
         }
         uint8_t ch = 0;
-        int len = uart_read_bytes(UART_NUM_0, &ch, 1, pdMS_TO_TICKS(50));
+        int len = console_read_byte(&ch, pdMS_TO_TICKS(50));
         if (len > 0) {
             if (ch == '\r' || ch == '\n') continue;
             if (ch >= 32 && ch <= 126) {
@@ -266,7 +296,7 @@ static bool uart_read_line_ex(char *buffer, size_t max_len, TickType_t timeout_t
 
     while (timeout_ticks == portMAX_DELAY || (xTaskGetTickCount() - start) < timeout_ticks) {
         uint8_t ch = 0;
-        int len = uart_read_bytes(UART_NUM_0, &ch, 1, pdMS_TO_TICKS(50));
+        int len = console_read_byte(&ch, pdMS_TO_TICKS(50));
         if (len > 0) {
             if (ch == '\r' || ch == '\n') {
                 if (echo) { printf("\r\n"); fflush(stdout); }
@@ -541,6 +571,10 @@ static void scan_wifi_and_print(void) {
         }
         g_wifi_started = true;
         started_for_scan = true;
+#if CONFIG_IDF_TARGET_ESP32C3
+        /* ESP32-C3 SuperMini ceramic antenna is unstable at full 20 dBm TX power */
+        esp_wifi_set_max_tx_power(34);
+#endif
         vTaskDelay(pdMS_TO_TICKS(150));
     }
 
@@ -959,6 +993,10 @@ static void wifi_init_sta(void) {
         ESP_ERROR_CHECK(esp_wifi_start());
         g_wifi_started = true;
         esp_wifi_set_ps(WIFI_PS_NONE);
+#if CONFIG_IDF_TARGET_ESP32C3
+        /* ESP32-C3 SuperMini ceramic antenna is unstable at full 20 dBm TX power */
+        esp_wifi_set_max_tx_power(34);
+#endif
 
         printf("\r\nMenghubungkan ke Wi-Fi '%s'...\r\n", ssid);
         s_retry_num = 0;

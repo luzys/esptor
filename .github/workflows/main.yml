@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Build ESP32 Firmware (.bin)
+    name: Build ESPTOR Firmware (ESP32 + ESP32-C3)
     runs-on: ubuntu-latest
     container: espressif/idf:v4.4.7
 
@@ -73,27 +73,42 @@ jobs:
           target_compile_options(${COMPONENT_LIB} PRIVATE -w -Wno-error)
           EOF
 
-      - name: Build Firmware & Merge Binary
+      - name: Build Firmware & Merge Binaries (ESP32 + ESP32-C3)
         shell: bash
         run: |
+          set -e
           . /opt/esp/idf/export.sh
+          mkdir -p dist
+
+          # 1. ESP32 klasik (Xtensa LX6) -> bootloader di 0x1000
+          rm -rf build sdkconfig
           idf.py set-target esp32
           idf.py build
           python $IDF_PATH/components/esptool_py/esptool/esptool.py --chip esp32 merge_bin \
-            -o build/flemvium-0x0-esptor.bin \
+            -o dist/flemvium-0x0-esptor-esp32.bin \
             --flash_mode dio --flash_freq 80m --flash_size 4MB \
             0x1000 build/bootloader/bootloader.bin \
             0x8000 build/partition_table/partition-table.bin \
             0x10000 build/esptor.bin
-          ls -lh build/flemvium-0x0-esptor.bin build/esptor.bin
+
+          # 2. ESP32-C3 (RISC-V) -> bootloader di 0x0
+          rm -rf build sdkconfig
+          idf.py set-target esp32c3
+          idf.py build
+          python $IDF_PATH/components/esptool_py/esptool/esptool.py --chip esp32c3 merge_bin \
+            -o dist/flemvium-0x0-esptor-esp32c3.bin \
+            --flash_mode dio --flash_freq 80m --flash_size 4MB \
+            0x0 build/bootloader/bootloader.bin \
+            0x8000 build/partition_table/partition-table.bin \
+            0x10000 build/esptor.bin
+
+          ls -lh dist/
 
       - name: Upload Binaries (Siap Flash)
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: esp32-tor-binaries
+          name: esptor-binaries
           path: |
-            build/bootloader/bootloader.bin
-            build/partition_table/partition-table.bin
-            build/esptor.bin
-            build/flemvium-0x0-esptor.bin
+            dist/flemvium-0x0-esptor-esp32.bin
+            dist/flemvium-0x0-esptor-esp32c3.bin
