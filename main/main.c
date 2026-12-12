@@ -20,7 +20,7 @@
 #include "driver/gpio.h"
 #if CONFIG_IDF_TARGET_ESP32C3
 #include "driver/usb_serial_jtag.h"
-#include "esp_vfs_usb_serial_jtag.h"
+#include "esp_vfs_dev.h"
 #endif
 
 #if __has_include("esp_netif_sntp.h")
